@@ -672,6 +672,22 @@ figcaption .fnum{display:block;margin:0 0 3px}
 .end-actions{display:flex;gap:8px;margin-top:16px}
 .end-actions button{flex:1;appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text);font-family:'NKufi','NSAr',sans-serif;font-size:13px;padding:11px;border-radius:12px;cursor:pointer}
 .end-actions button:hover{background:rgba(255,255,255,.12)}
+/* labelled control bar */
+body{padding-bottom:66px}
+.bottom-bar{position:fixed;bottom:10px;left:0;right:0;z-index:66;display:flex;justify-content:center;gap:6px;padding:0 6px;pointer-events:none}
+.bbtn{pointer-events:auto;flex:0 0 auto;display:flex;align-items:center;gap:5px;height:42px;padding:0 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,16,26,.94);color:var(--text);font-family:'NKufi','NSAr',sans-serif;font-size:12.5px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bbtn i{font-style:normal;font-size:15px;line-height:1}
+.bbtn:hover{background:rgba(20,30,44,.98)}
+.bbtn:active{transform:scale(.97)}
+.bbtn.off{opacity:.72}
+.bbtn.icon{width:42px;padding:0;justify-content:center}
+.bbtn.icon i{font-size:20px}
+.bottom-bar .restart{width:auto;padding:0 11px;height:42px}
+/* structure names as obvious buttons */
+.ident-chip{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 14px;border-radius:999px;border:1px solid rgba(47,224,194,.45);background:rgba(47,224,194,.12);color:var(--text);font-family:'NKufi','NSAr',sans-serif;font-size:13px;cursor:pointer;gap:6px}
+.ident-chip.on{border-color:var(--teal);background:rgba(47,224,194,.22)}
+.ident-chip.done{border-color:rgba(255,196,92,.6);background:rgba(255,196,92,.16);opacity:.85}
+.ident-hint{font-family:'NKufi','NSAr',sans-serif;font-size:12px;line-height:1.7;color:var(--dim);margin:0 0 7px}
 </style>
 </head>
 <body>
@@ -692,8 +708,8 @@ figcaption .fnum{display:block;margin:0 0 3px}
 
 <header class="bar"><div class="bar-in">
   <div class="brand"><b>قوات النيك السريع🔥🖤</b><span>The Male Genital System &middot; Histology 217</span></div>
-  <div class="bar-side"><button type="button" class="mute" id="mute" aria-label="كتم الصوت" title="كتم الصوت">🔊</button>
-    <button type="button" class="restart" id="restart" aria-label="ابدأ من الأول" title="ابدأ من الأول"><i aria-hidden="true">↻</i><span class="rt">من الأول</span></button>
+  <div class="bar-side">
+    
     
     <span class="streak">0</span>
     <div class="ring"><svg width="44" height="44" viewBox="0 0 44 44">
@@ -852,7 +868,7 @@ figcaption .fnum{display:block;margin:0 0 3px}
     });
   });
 
-  /* ---------- identify v7 ---------- */
+  /* ---------- identify v11 ---------- */
   var PRISTINE = null;
   try { PRISTINE = document.body.innerHTML; } catch(e) { PRISTINE = null; }
   document.querySelectorAll('.ident').forEach(function(box){
@@ -898,7 +914,13 @@ figcaption .fnum{display:block;margin:0 0 3px}
       chips.appendChild(c);
       return c;
     });
-    if (term && term.parentNode) term.parentNode.insertBefore(chips, term);
+    if (term && term.parentNode) {
+      var hint = document.createElement('div');
+      hint.className = 'ident-hint';
+      hint.textContent = '\u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0627\u0633\u0645 \u0627\u0644\u062c\u0632\u0621 \u0641\u0648\u0642 \u0644\u062a\u0639\u0644\u0651\u0645\u0647 \u062a\u0645 \u0628\u0646\u0641\u0633\u0643.';
+      term.parentNode.insertBefore(hint, term);
+      term.parentNode.insertBefore(chips, term);
+    }
 
     var showBtn = document.createElement('button');
     showBtn.type = 'button';
@@ -1034,8 +1056,8 @@ figcaption .fnum{display:block;margin:0 0 3px}
 
   /* ---------- restart ---------- */
   (function(){
-    var btn = document.getElementById('restart');
-    if (!btn) return;
+    var btns = document.querySelectorAll('.restart');
+    if (!btns.length) return;
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e) {}
     function rerun(){
       var olds = document.querySelectorAll('script'), texts = [], i;
@@ -1050,7 +1072,7 @@ figcaption .fnum{display:block;margin:0 0 3px}
         document.body.appendChild(s);
       }
     }
-    btn.addEventListener('click', function(e){
+    function onRestart(e){
       try { e.preventDefault(); e.stopPropagation(); } catch(err) {}
       try {
         if (!PRISTINE) throw new Error('no snapshot');
@@ -1061,7 +1083,8 @@ figcaption .fnum{display:block;margin:0 0 3px}
       } catch (err) {
         try { location.reload(); } catch (e2) {}
       }
-    });
+    }
+    for (var bi = 0; bi < btns.length; bi++) btns[bi].addEventListener('click', onRestart);
   })();
 
   /* ---------- sound ---------- */
@@ -1075,27 +1098,28 @@ figcaption .fnum{display:block;margin:0 0 3px}
       try { var a = new Audio(SRC[k]); a.preload = "auto"; a.volume = 0.9; players[k] = a; } catch(e) {}
     });
     function play(k, force){
+      last = k;
       if (muted && !force) return;
       var a = players[k];
       if (!a) return;
       try { a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch(e) {}
     }
+    window.__sfx = play;
     var btn = document.getElementById("mute");
-    var panel = document.createElement("div");
-    panel.className = "snd-panel";
-    panel.innerHTML = '<button type="button" class="snd-row" data-sfx="ok">\u25b6 \u0635\u0648\u062a \u0627\u0644\u0635\u062d</button>' +
-                      '<button type="button" class="snd-row" data-sfx="no">\u25b6 \u0635\u0648\u062a \u0627\u0644\u063a\u0644\u0637</button>' +
-                      '<button type="button" class="snd-row snd-mute" id="sndmute"></button>';
-    document.body.appendChild(panel);
-    var muteRow = panel.querySelector("#sndmute");
+    var rep = document.getElementById("replay");
+    var last = null;
     function paintMute(){
       if (btn) {
-        btn.textContent = muted ? "\uD83D\uDD07" : "\uD83D\uDD0A";
-        var lab = muted ? "\u0627\u0644\u0635\u0648\u062a \u0645\u0643\u062a\u0648\u0645" : "\u0627\u0644\u0635\u0648\u062a";
+        var ic = btn.querySelector("i");
+        if (ic) ic.textContent = muted ? "\uD83D\uDD07" : "\uD83D\uDD0A";
+        var lab = muted ? "\u0627\u0644\u0635\u0648\u062a \u0645\u0643\u062a\u0648\u0645" : "\u0643\u062a\u0645 \u0627\u0644\u0635\u0648\u062a";
         btn.setAttribute("aria-label", lab); btn.setAttribute("title", lab);
-        btn.className = "mute" + (muted ? " off" : "");
+        if (muted) btn.classList.add("off"); else btn.classList.remove("off");
       }
-      if (muteRow) muteRow.textContent = muted ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0635\u0648\u062a" : "\u0643\u062a\u0645 \u0627\u0644\u0635\u0648\u062a";
+      if (rep) {
+        var rl = "\u0627\u0633\u0645\u0639 \u0627\u0644\u0635\u0648\u062a \u062a\u0627\u0646\u064a";
+        rep.setAttribute("aria-label", rl); rep.setAttribute("title", rl);
+      }
     }
     function setMuted(x){
       muted = x;
@@ -1104,22 +1128,12 @@ figcaption .fnum{display:block;margin:0 0 3px}
     }
     if (btn) btn.addEventListener("click", function(e){
       try { e.preventDefault(); e.stopPropagation(); } catch(err) {}
-      if (panel.classList.contains("on")) panel.classList.remove("on");
-      else panel.classList.add("on");
-    });
-    panel.addEventListener("click", function(e){
-      var t = e.target;
-      var row = (t && t.closest) ? t.closest(".snd-row") : null;
-      if (!row) return;
-      try { e.preventDefault(); e.stopPropagation(); } catch(err) {}
-      var k = row.getAttribute("data-sfx");
-      if (k) { play(k, true); return; }
       setMuted(!muted);
       if (!muted) play("ok", true);
     });
-    document.addEventListener("click", function(e){
-      var t = e.target;
-      if (panel.classList.contains("on") && t !== btn && !(t && t.closest && t.closest(".snd-panel"))) panel.classList.remove("on");
+    if (rep) rep.addEventListener("click", function(e){
+      try { e.preventDefault(); e.stopPropagation(); } catch(err) {}
+      play(last || "ok", true);
     });
     paintMute();
     document.addEventListener("click", function(e){
@@ -1132,10 +1146,8 @@ figcaption .fnum{display:block;margin:0 0 3px}
 
   /* ---------- end studying ---------- */
   (function(){
-    var openBtn = document.createElement("button");
-    openBtn.type = "button"; openBtn.className = "end-btn"; openBtn.id = "endbtn";
-    openBtn.textContent = "\u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629";
-    document.body.appendChild(openBtn);
+    var openBtn = document.getElementById("endbtn");
+    if (!openBtn) return;
 
     var card = document.createElement("div");
     card.className = "end-card"; card.id = "endcard";
@@ -1178,7 +1190,12 @@ figcaption .fnum{display:block;margin:0 0 3px}
       put("endfig", s.figDone + " / " + s.figTotal);
       put("endok", s.qRight + " / " + s.qTotal);
       put("endno", String(s.qWrong));
-      put("endpct", (s.secTotal ? Math.round(s.secDone / s.secTotal * 100) : 0) + "%");
+      var pct = (s.secTotal ? Math.round(s.secDone / s.secTotal * 100) : 0);
+      put("endpct", pct + "%");
+      if (pct === 100 && !card.getAttribute("data-done")) {
+        card.setAttribute("data-done", "1");
+        try { window.__sfx && window.__sfx("ok", true); } catch(e) {}
+      }
       card.classList.add("on");
     });
     var closeBtn = document.getElementById("endclose");
@@ -1286,5 +1303,6 @@ figcaption .fnum{display:block;margin:0 0 3px}
 </script>
 
 <script data-goatcounter="https://zayyoussef.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<div class="bottom-bar" id="bottombar"><button type="button" class="bbtn restart" id="restart" aria-label="ابدأ من الأول"><i aria-hidden="true">↻</i><span>من الأول</span></button><button type="button" class="bbtn icon" id="mute" aria-label="كتم الصوت"><i aria-hidden="true">🔊</i></button><button type="button" class="bbtn icon" id="replay" aria-label="اسمع الصوت تاني"><i aria-hidden="true">↺</i></button><button type="button" class="bbtn" id="endbtn" aria-label="إنهاء المذاكرة"><i aria-hidden="true">✓</i><span>إنهاء المذاكرة</span></button></div>
 </body>
 </html>
