@@ -739,13 +739,14 @@ body{padding-bottom:66px}
 .ident-count{font-size:12px;color:var(--muted,#9aa4b2);margin-inline-start:8px}
 .ident-hint{font-size:12.5px;line-height:1.6;color:var(--muted,#9aa4b2);margin:6px 0 2px}
 .ident-msg.tap{border-color:rgba(255,196,92,.4)}
-/* quiz v2: one wrong pick locks the question and shows why the others are wrong */
-.opt-why{grid-column:1 / -1;direction:rtl;text-align:right;font-size:12.8px;line-height:1.65;
-  color:#9aa4b2;margin:-2px 0 4px;padding:0 12px}
-.opt-why::before{content:'\2717';color:var(--rose,#ff6f86);margin-inline-end:6px;font-weight:700}
-.opt-why.is-ok{color:#8fe6d6}
-.opt-why.is-ok::before{content:'\2713';color:var(--teal,#2fe0c2)}
-.opt.bad + .opt-why{color:#f0a8b4}
+/* quiz v2: the first wrong pick locks the question and explains every option */
+.opts-why{margin-top:10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;
+  padding:10px 12px;background:rgba(255,255,255,.03);font-size:13px;line-height:1.75;color:#9aa4b2}
+.opts-why .ow-h{color:#cfdcee;font-size:12.5px;font-weight:700;margin-bottom:6px;letter-spacing:.2px}
+.opts-why .ow{display:block;margin:5px 0}
+.opts-why .ow b{color:#dfe8f5;font-weight:600}
+.opts-why .ow.ok b{color:var(--teal,#2fe0c2)}
+.opts-why .ow.bad b{color:var(--rose,#ff6f86)}
 </style>
 </head>
 <body>
@@ -901,16 +902,29 @@ body{padding-bottom:66px}
     var answered = false;
     function lockAll(){ [].forEach.call(opts, function(x){ x.disabled = true; }); }
     function addReasons(){
+      if (q.querySelector('.opts-why')) return;
+      var optsEl = q.querySelector('.opts');
+      if (!optsEl || !optsEl.parentNode) return;
+      var box = document.createElement('div');
+      box.className = 'opts-why';
+      var head = document.createElement('div');
+      head.className = 'ow-h';
+      head.textContent = '\u0627\u0644\u0635\u062d \u0648\u0627\u0644\u063a\u0644\u0637:';
+      box.appendChild(head);
       [].forEach.call(opts, function(x){
-        var t = x.getAttribute('data-why');
-        if (!t) return;
-        var nx = x.nextElementSibling;
-        if (nx && nx.className === 'opt-why') { nx.textContent = t; return; }
-        var d = document.createElement('div');
-        d.className = 'opt-why' + (x.getAttribute('data-ok') === '1' ? ' is-ok' : '');
-        d.textContent = t;
-        x.parentNode.insertBefore(d, x.nextSibling);
+        var isOk = x.getAttribute('data-ok') === '1';
+        var line = document.createElement('div');
+        line.className = 'ow' + (isOk ? ' ok' : ' bad');
+        var b = document.createElement('b');
+        b.textContent = x.getAttribute('data-k') + ' \u2014 ' + (x.textContent || '').replace(/\s+/g, ' ').trim();
+        line.appendChild(b);
+        if (!isOk) {
+          var t = x.getAttribute('data-why');
+          if (t) { var s = document.createElement('span'); s.textContent = ' \u2014 ' + t; line.appendChild(s); }
+        }
+        box.appendChild(line);
       });
+      optsEl.parentNode.insertBefore(box, optsEl.nextSibling);
     }
     opts.forEach(function(o){
       o.addEventListener('click', function(){
