@@ -1286,7 +1286,6 @@ body{padding-bottom:66px}
       } catch(e) {}
     }
     function stopAll(){
-      if (masterGain) { try { masterGain.gain.value = 0; } catch(e) {} }
       for (var i = 0; i < nodes.length; i++) { try { nodes[i].stop(0); } catch(e) {} }
       nodes = [];
       Object.keys(players).forEach(function(k){
@@ -1298,6 +1297,7 @@ body{padding-bottom:66px}
       last = k || "ok";
       if (muted) return;
       stopAll();
+      if (masterGain) { try { masterGain.gain.value = 0.9; } catch(e) {} }
       if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch(e) {} }
       if (ctx && bufs[last]) {
         try {
@@ -1364,6 +1364,7 @@ body{padding-bottom:66px}
       muted = x;
       try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch(e) {}
       if (muted) {
+        if (masterGain) { try { masterGain.gain.value = 0; } catch(e) {} }
         stopAll();
       } else if (masterGain) {
         try { masterGain.gain.value = 0.9; } catch(e) {}
